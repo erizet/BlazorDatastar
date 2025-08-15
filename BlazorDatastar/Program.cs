@@ -69,16 +69,16 @@ namespace BlazorDatastar
                 {
                     await dbs.MergeComponentAsFragementAsync<Counter>(
                         new Dictionary<string, object?> { { nameof(Counter.Value), i } },
-                        new ServerSentEventMergeFragmentsOptions()
+                        new PatchElementsOptions()
                         {
                             Selector = "#edit",
-                            MergeMode = StarFederation.Datastar.FragmentMergeMode.Inner
+                            PatchMode = StarFederation.Datastar.ElementPatchMode.Inner
                         }
                     );
 
                     await Task.Delay(500);
                 }
-                await dbs.MergeFragmentsAsync($"""<div id="edit"><h1>Saved</h1><span>{name}, {amount}</div>""");
+                await dbs.PatchElementsAsync($"""<div id="edit"><h1>Saved</h1><span>{name}, {amount}</div>""");
             });
 
             app.MapPost("/vote/{movieid:int}", async (IDatastarBlazorService dbs, MoviesRepository repo, HttpContext context, [FromRoute] int movieid, [FromForm] int score) =>
@@ -97,17 +97,14 @@ namespace BlazorDatastar
             {
                 async Task SendAutoUpdate(bool autoUpdate)
                 {
-                    await dbs.MergeSignalsAsync(JsonSerializer.Serialize(new MySignals() { AutoUpdate = autoUpdate }));
+                    await dbs.PatchSignalsAsync(new MySignals() { AutoUpdate = autoUpdate });
                 }
                 async Task SendList(int[] updatedMovies)
                 {
                     var movies = (await movieRepo.GetMoviesAsync()).Select(m => (m, updatedMovies.Contains(m.Id)));
                     await dbs.MergeComponentAsFragementAsync<MovieTable>(
                         new Dictionary<string, object?> { { nameof(MovieTable.Movies), movies } },
-                        new ServerSentEventMergeFragmentsOptions()
-                        {
-                            MergeMode = StarFederation.Datastar.FragmentMergeMode.Morph
-                        }
+                        new PatchElementsOptions()
                     );
                 }
 

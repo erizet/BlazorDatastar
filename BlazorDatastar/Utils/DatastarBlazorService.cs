@@ -4,24 +4,25 @@ using StarFederation.Datastar;
 using StarFederation.Datastar.DependencyInjection;
 namespace BlazorDatastar.Utils
 {
-    public interface IDatastarBlazorService : IDatastarServerSentEventService
+    public interface IDatastarBlazorService
     {
-        // Define methods and properties for the service here
-        Task MergeComponentAsFragementAsync<TComponent>(Dictionary<string, object?> parameters, ServerSentEventMergeFragmentsOptions options) where TComponent : IComponent;
+        Task PatchElementsAsync(string html);
+        Task PatchSignalsAsync<TSignal>(TSignal signal, PatchSignalsOptions? options = null);
+        Task MergeComponentAsFragementAsync<TComponent>(Dictionary<string, object?> parameters, PatchElementsOptions options) where TComponent : IComponent;
     }
 
     public class DatastarBlazorService : IDatastarBlazorService
     {
-        private readonly IDatastarServerSentEventService _serverSentEventService;
+        private readonly IDatastarService _ds;
         private readonly HtmlRenderer _htmlRenderer;
 
-        public DatastarBlazorService(IDatastarServerSentEventService serverSentEventService, HtmlRenderer htmlRenderer)
+        public DatastarBlazorService(IDatastarService dsService, HtmlRenderer htmlRenderer)
         {
-            _serverSentEventService = serverSentEventService;
+            _ds = dsService;
             _htmlRenderer = htmlRenderer;
         }
 
-        public async Task MergeComponentAsFragementAsync<TComponent>(Dictionary<string, object?> parameters, ServerSentEventMergeFragmentsOptions options) where TComponent : IComponent
+        public async Task MergeComponentAsFragementAsync<TComponent>(Dictionary<string, object?> parameters, PatchElementsOptions options) where TComponent : IComponent
         {
             var html = await _htmlRenderer.Dispatcher.InvokeAsync(async () =>
             {
@@ -31,39 +32,17 @@ namespace BlazorDatastar.Utils
                 return output.ToHtmlString();
             });
 
-            await MergeFragmentsAsync(html, options);
+            await _ds.PatchElementsAsync(html, options);
         }
 
-        public ISendServerEvent Handler => _serverSentEventService.Handler;
+        public Task PatchElementsAsync(string html)
+        {
+            return _ds.PatchElementsAsync(html);
+        }
 
-        public Task MergeFragmentsAsync(string fragment) =>
-            _serverSentEventService.MergeFragmentsAsync(fragment);
-
-        public Task MergeFragmentsAsync(string fragment, ServerSentEventMergeFragmentsOptions options) =>
-            _serverSentEventService.MergeFragmentsAsync(fragment, options);
-
-        public Task RemoveFragmentsAsync(string selector) =>
-            _serverSentEventService.RemoveFragmentsAsync(selector);
-
-        public Task RemoveFragmentsAsync(string selector, ServerSentEventRemoveFragmentsOptions options) =>
-            _serverSentEventService.RemoveFragmentsAsync(selector, options);
-
-        public Task MergeSignalsAsync(string dataSignals) =>
-            _serverSentEventService.MergeSignalsAsync(dataSignals);
-
-        public Task MergeSignalsAsync(string dataSignals, ServerSentEventMergeSignalsOptions options) =>
-            _serverSentEventService.MergeSignalsAsync(dataSignals, options);
-
-        public Task RemoveSignalsAsync(IEnumerable<string> paths) =>
-            _serverSentEventService.RemoveSignalsAsync(paths);
-
-        public Task RemoveSignalsAsync(IEnumerable<string> paths, ServerSentEventOptions options) =>
-            _serverSentEventService.RemoveSignalsAsync(paths, options);
-
-        public Task ExecuteScriptAsync(string script) =>
-            _serverSentEventService.ExecuteScriptAsync(script);
-
-        public Task ExecuteScriptAsync(string script, ServerSentEventExecuteScriptOptions options) =>
-            _serverSentEventService.ExecuteScriptAsync(script, options);
+        public Task PatchSignalsAsync<TSignal>(TSignal signal, PatchSignalsOptions? options = null)
+        {
+            return _ds.PatchSignalsAsync(signal, options ?? new());
+        }
     }
 }
