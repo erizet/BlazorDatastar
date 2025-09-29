@@ -36,6 +36,7 @@ namespace BlazorDatastar
 
             builder.Services.AddDistributedMemoryCache();
             builder.Services.AddSession();
+            builder.Services.AddAntiforgery();
 
             var app = builder.Build();
 
@@ -85,13 +86,13 @@ namespace BlazorDatastar
             {
                 var userId = CookieHelper.GetOrCreateUserId(context); // Read or create the user ID
                 await repo.AddVote(movieid, score, Guid.Parse(userId)); // Pass the user ID to AddVoteAsync
-            }).DisableAntiforgery();
+            });
 
             app.MapDelete("/vote/{movieid:int}", async (IDatastarBlazorService dbs, MoviesRepository repo, HttpContext context, [FromRoute] int movieid) =>
             {
                 var userId = CookieHelper.GetOrCreateUserId(context); // Read or create the user ID
                 await repo.RemoveVote(movieid, Guid.Parse(userId));
-            }).DisableAntiforgery();
+            });
 
             app.MapGet("/movielist", async (IDatastarBlazorService dbs, WorkDispatcher<IMovieEvent> dispatcher, MoviesRepository movieRepo, IAutoUpdateStatus autoStatus, CancellationToken ct) =>
             {

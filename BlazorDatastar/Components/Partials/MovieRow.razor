@@ -5,6 +5,21 @@
 @inject IHttpContextAccessor HttpContextAccessor
 @inject IAntiforgery Antiforgery
 
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Csrf
+@functions {
+    public string GenerateCsrfToken()
+    {
+        var ctx = HttpContextAccessor.HttpContext;
+        if (ctx == null)
+        {
+            throw new InvalidOperationException("HttpContext is not available.");
+        }
+        return Csrf.GetAndStoreTokens(ctx!).RequestToken!;
+    }
+}
+
+
 <tr class="movie-row">
     <td class="movie-table-title">@Movie.Title</td>
     <td class="movie-table-score @(Flash ? "cell-changed-animation" : null)" data-on-animationend="el.classList.remove('cell-changed-animation')" id="@GetScoreTdId()">@FormattedAverageScore</td>
@@ -26,7 +41,7 @@
         else
         {
             <form method="post" data-on-submit="@GetPostUrl()" action="@GetUrl()" class="d-flex align-items-center gap-2">
-                <AntiforgeryToken />
+                <input type="hidden" name="__RequestVerificationToken" value="@GenerateCsrfToken()">
                 <select name="score" class="form-select form-select-sm w-auto">
                     @for (int i = 1; i <= 5; i++)
                     {
