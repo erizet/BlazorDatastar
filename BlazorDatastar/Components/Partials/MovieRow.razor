@@ -22,7 +22,7 @@
 
 <tr class="movie-row">
     <td class="movie-table-title">@Movie.Title</td>
-    <td class="movie-table-score @(Flash ? "cell-changed-animation" : null)" data-on-animationend="el.classList.remove('cell-changed-animation')" id="@GetScoreTdId()">@FormattedAverageScore</td>
+    <td class="movie-table-score @(Flash ? "cell-changed-animation" : null)" data-on:animationend="el.classList.remove('cell-changed-animation')" id="@GetScoreTdId()">@FormattedAverageScore</td>
     <td class="movie-table-actions" id="@GetVoteTdId()">
         @if (Movie.HasUserVoted(CurrentUserId))
         {
@@ -33,14 +33,14 @@
                 </span>
                 <span slot="confirmation-content">
                     Sure?
-                    <button class="btn btn-primary btn-sm ms-2" data-action="confirm" data-on-click="@GetDeleteUrl()">Yes</button>
+                    <button class="btn btn-primary btn-sm ms-2" data-action="confirm" data-on:click="@GetDeleteUrl()">Yes</button>
                     <button class="btn btn-secondary btn-sm ms-2" data-action="confirm">No</button>        
                 </span>
             </confirmation-view>
         }
         else
         {
-            <form method="post" data-on-submit="@GetPostUrl()" action="@GetUrl()" class="d-flex align-items-center gap-2">
+            <form method="post" data-on:submit="@GetPostUrl()" action="@GetUrl()" class="d-flex align-items-center gap-2">
                 <input type="hidden" name="__RequestVerificationToken" value="@GenerateCsrfToken()">
                 <select name="score" class="form-select form-select-sm w-auto">
                     @for (int i = 1; i <= 5; i++)
