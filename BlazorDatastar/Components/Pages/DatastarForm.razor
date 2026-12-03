@@ -6,20 +6,22 @@
 
 <p>This is a test page for posting with Datastar.</p>
 
-<div id="edit">
-    <form method="post" data-on:submit="@@post('/post', {contentType: 'form'})" class="needs-validation">
-        <AntiforgeryToken />
+<div data-on:submit__prevent="@@post('/post', {contentType: 'form', selector: '#submit-form', openWhenHidden: true})">
+    <div id="edit">
+        <form id="submit-form" method="post" class="needs-validation">
+            <AntiforgeryToken />
 
-        <div class="mb-3">
-            <label for="name" class="form-label">Name:</label>
-            <input id="name" type="text" name="name" value="@formData.Name" class="form-control" />
-        </div>
-        <div class="mb-3">
-            <label for="amount" class="form-label">Amount:</label>
-            <input id="amount" type="number" name="amount" value="@formData.Amount" class="form-control" />
-        </div>
-        <button type="submit" class="btn btn-primary">Submit</button>
-    </form>
+            <div class="mb-3">
+                <label for="name" class="form-label">Name:</label>
+                <input id="name" type="text" name="name" value="@formData.Name" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label for="amount" class="form-label">Amount:</label>
+                <input id="amount" type="number" name="amount" value="@formData.Amount" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+    </div>
 </div>
 
 @code {
